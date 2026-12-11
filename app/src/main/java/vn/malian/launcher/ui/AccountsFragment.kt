@@ -67,7 +67,7 @@ class AccountsFragment : Fragment() {
 
     private val adapter = object : ListAdapter<Account, VH>(DIFF) {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val v = layoutInflater.inflate(
+            val v = LayoutInflater.from(parent.context).inflate(
                 vn.malian.launcher.R.layout.item_account, parent, false
             )
             return VH(v)
@@ -89,9 +89,6 @@ class AccountsFragment : Fragment() {
                 })
         }
     }
-
-    private val layoutInflater: LayoutInflater
-        get() = LayoutInflater.from(requireContext())
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         private val name: TextView = view.findViewById(vn.malian.launcher.R.id.txtAccName)
