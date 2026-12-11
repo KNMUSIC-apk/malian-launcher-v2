@@ -35,7 +35,15 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          for i in 1 2 3; do
+            echo "=== Lần thử $i ==="
+            if gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log; then
+              exit 0
+            fi
+            echo "Build lỗi (có thể do rate-limit Maven), thử lại sau 20s..."
+            sleep 20
+          done
+          exit 1
 
       - name: Push build log on failure
         if: failure()
