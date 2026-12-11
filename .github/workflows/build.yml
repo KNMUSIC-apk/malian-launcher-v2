@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Malian Launcher APK
@@ -30,9 +33,23 @@ jobs:
           "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Push build log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan build-logs
+          git rm -rf . > /dev/null 2>&1 || true
+          git add build.log
+          git commit -m "build log $(date -u +%Y%m%d-%H%M%S)"
+          git push -f origin build-logs
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: malian-launcher-debug-apk
