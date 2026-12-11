@@ -13,6 +13,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "2.0.0"
+        ndkVersion = "26.1.10909125"
 
         externalNativeBuild {
             cmake {
