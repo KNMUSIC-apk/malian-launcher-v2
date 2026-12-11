@@ -104,7 +104,7 @@ Java_vn_malian_launcher_mc_JreRuntime_nativeStart(
     }
 
     JavaVMInitArgs initArgs{};
-    initArgs.version = JNI_VERSION_1_8;
+    initArgs.version = JNI_VERSION_1_6; // NDK Android chỉ định nghĩa tới JNI 1.6
     initArgs.nOptions = nOpts;
     initArgs.options = options.data();
     initArgs.ignoreUnrecognized = JNI_TRUE;
