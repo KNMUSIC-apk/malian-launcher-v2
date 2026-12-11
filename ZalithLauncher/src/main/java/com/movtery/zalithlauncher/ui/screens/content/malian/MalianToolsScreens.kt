@@ -63,9 +63,9 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.github.steveice10.opennbt.NBTIO
-import com.github.steveice10.opennbt.tag.builtin.CompoundTag
-import com.github.steveice10.opennbt.tag.builtin.StringTag
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.utils.nbt.asCompoundTag
+import com.movtery.zalithlauncher.utils.nbt.asString
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -387,9 +387,7 @@ private data class WorldEntry(
 )
 
 private fun readWorldName(levelDat: File): String? = runCatching {
-    val root = NBTIO.readFile(levelDat)
-    val data = root.value["Data"] as? CompoundTag
-    (data?.value?.get("LevelName") as? StringTag)?.value
+    NBTIO.readFile(levelDat)?.asCompoundTag("Data")?.asString("LevelName", null)
 }.getOrNull()
 
 private fun loadWorlds(version: Version?): List<WorldEntry>? {
