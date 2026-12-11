@@ -9,39 +9,82 @@ permissions:
 
 jobs:
   build:
-    name: Build Malian Launcher APK
+    name: Build Malian Launcher (${{ matrix.arch }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: ["arm64", "arm", "x86", "x86_64", "all"]
+      fail-fast: false
+
+    env:
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+      OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+      LEGAL_DOCS_TOKEN: ${{ secrets.LEGAL_DOCS_TOKEN }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - name: Set up Gradle 8.7
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          add-job-summary: "on-failure"
 
-      - name: Install Android NDK + CMake
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            PetLib/rust/target
+          key: petlib-rust-${{ runner.os }}-${{ hashFiles('PetLib/rust/Cargo.lock') }}
+          restore-keys: petlib-rust-${{ runner.os }}-
+
+      - name: Install cargo-ndk
         run: |
-          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1"
+          version="4.1.2"
+          curl -sL "https://github.com/bbqsrc/cargo-ndk/releases/download/v${version}/cargo-ndk-x86_64-unknown-linux-gnu-v${version}.tgz" |
+            tar xz -C "$HOME/.cargo/bin" --strip-components=1
+          chmod +x "$HOME/.cargo/bin"/cargo-ndk*
+          cargo ndk --version
 
-      - name: Build debug APK
+      - name: Setup Android NDK
+        run: |
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1)
+          if [ -z "$ndk" ] || [ ! -f "$ndk/source.properties" ]; then
+            sdkmanager --install "ndk;27.0.12077973"
+            ndk=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
+          fi
+          echo "Using NDK at $ndk"
+          test -f "$ndk/source.properties"
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+
+      - name: Build Debug APK for ${{ matrix.arch }}
         run: |
           set -o pipefail
+          chmod +x gradlew
           for i in 1 2 3; do
-            echo "=== Lần thử $i ==="
-            if gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log; then
+            echo "=== Attempt $i ==="
+            if ./gradlew ZalithLauncher:assembleDebug -Darch=${{ matrix.arch }} --no-daemon 2>&1 | tee build-${{ matrix.arch }}.log; then
               exit 0
             fi
-            echo "Build lỗi (có thể do rate-limit Maven), thử lại sau 20s..."
-            sleep 20
+            echo "Build failed (maybe Maven rate-limit), retrying in 30s..."
+            sleep 30
           done
           exit 1
 
@@ -50,28 +93,30 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git checkout --orphan build-logs
+          git fetch origin build-logs || true
+          git checkout --orphan build-logs-tmp
           git rm -rf . > /dev/null 2>&1 || true
-          git add build.log
-          git commit -m "build log $(date -u +%Y%m%d-%H%M%S)"
-          git push -f origin build-logs
+          cp "build-${{ matrix.arch }}.log" "build-${{ matrix.arch }}.log.txt"
+          git add "build-${{ matrix.arch }}.log.txt"
+          git commit -m "build log ${{ matrix.arch }} $(date -u +%Y%m%d-%H%M%S)"
+          git push -f origin build-logs-tmp
 
-      - name: Upload APK
+      - name: Upload Debug APK artifact (${{ matrix.arch }})
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: malian-launcher-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: malian-launcher-debug-${{ matrix.arch }}
+          path: ZalithLauncher/build/outputs/apk/debug/*.apk
 
-      - name: Publish Release với APK
-        if: success()
+      - name: Publish Release with APKs
+        if: success() && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Malian Launcher build ${{ github.run_number }}
+          tag_name: build-${{ github.run_number }}-${{ matrix.arch }}
+          name: Malian Launcher build ${{ github.run_number }} (${{ matrix.arch }})
           body: |
-            APK debug của Malian Launcher (build tự động từ commit ${{ github.sha }}).
-            Cài trực tiếp trên Android 8.0+. Xem README để biết cách cài Java runtime.
-          files: app/build/outputs/apk/debug/*.apk
+            APK debug của **Malian Launcher** — bản fork với giao diện Aurora + Malian Hub (build tự động từ commit ${{ github.sha }}).
+            ABI: ${{ matrix.arch }}. Yêu cầu Android 8.0+.
+          files: ZalithLauncher/build/outputs/apk/debug/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
