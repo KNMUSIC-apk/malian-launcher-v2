@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            style="@style/MalianSection"
+            android:text="Thư mục game" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/edtGameDir"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnResetDir"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Mặc định" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/MalianSection"
+            android:layout_marginTop="20dp"
+            android:text="RAM mặc định cho instance mới (MB)" />
+
+        <EditText
+            android:id="@+id/edtRam"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:inputType="number"
+            android:textColor="@color/text" />
+
+        <TextView
+            style="@style/MalianSection"
+            android:layout_marginTop="20dp"
+            android:text="Renderer (cần thư viện native tương ứng trong runtime)" />
+
+        <Spinner
+            android:id="@+id/spinnerRenderer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <CheckBox
+            android:id="@+id/chkSnapshots"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Hiện cả bản snapshot"
+            android:textColor="@color/text" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Lưu cài đặt" />
+
+        <TextView
+            style="@style/MalianSection"
+            android:layout_marginTop="28dp"
+            android:text="Java runtime" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Android không có Java desktop — launcher tải OpenJDK build cho Android và chạy game bằng JVM đó."
+            android:textColor="@color/text2"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edtRuntimeRepo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="GitHub repo chứa runtime builds"
+            android:textColor="@color/text"
+            android:textColorHint="@color/text2"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnDownloadRuntime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Tải runtime" />
+
+            <Button
+                android:id="@+id/btnImportRuntime"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Nhập từ file" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtNoRuntime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="Chưa có runtime nào — tải hoặc nhập để chơi game"
+            android:textColor="@color/danger"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/listRuntimes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Malian Launcher 2.0.0 — xây dựng từ đầu, dữ liệu game tải trực tiếp từ máy chủ Mojang."
+            android:textColor="@color/text2"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
