@@ -718,7 +718,7 @@ private fun NavigationUI(
                             },
                             onOpenAccounts = {
                                 screenBackStackModel.mainScreen.navigateTo(
-                                    screenKey = NormalNavKey.AccountManager, useClassEquality = true
+                                    screenKey = NormalNavKey.AccountManager(), useClassEquality = true
                                 )
                             }
                         )
