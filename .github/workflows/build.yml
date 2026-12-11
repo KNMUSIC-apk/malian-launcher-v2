@@ -62,3 +62,16 @@ jobs:
         with:
           name: malian-launcher-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish Release với APK
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Malian Launcher build ${{ github.run_number }}
+          body: |
+            APK debug của Malian Launcher (build tự động từ commit ${{ github.sha }}).
+            Cài trực tiếp trên Android 8.0+. Xem README để biết cách cài Java runtime.
+          files: app/build/outputs/apk/debug/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
