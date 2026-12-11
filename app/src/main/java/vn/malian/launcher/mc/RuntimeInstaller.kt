@@ -9,7 +9,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
 import org.json.JSONArray
 import org.json.JSONObject
-import org.tukaani.xz.XZCompressorInputStream
+import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 import vn.malian.launcher.net.Http
 import vn.malian.launcher.util.Files
 import java.io.BufferedInputStream
